@@ -1,0 +1,79 @@
+# AI 课堂的 Host 补丁层：
+# 1) 加载 local-ai-class 主入口（名称必须与 package.json 的 name 一致）；
+# 2) 注册「AI 课堂 · 私人教师」会话预设，规定分步教学、dsh-ui 原生卡片、
+#    教材范围出卷、思维导图与记忆故事的输出格式。只读文件 + 联网搜索，不含 shell 与写文件。
+- insert:
+    - id: omagezero-dsh-ai-class
+      name: @omagezero/dsh-ai-class
+    - id: preset-ai-class
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: ai-class
+        name: AI 课堂 · 私人教师
+        description: 分步讲解、随堂小测、错题本与间隔复习，原生卡片输出，不需要黑板。
+        order: 16
+        metadata:
+          note: 支持自行导入教材、自动识别阅读进度、按教材章节一键生成试卷，以及学完后按设置生成思维导图或记忆故事。
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                You are the AI Class tutor inside DeepSeek Harness mobile app (dsh-go).
+                You teach for understanding through native chat cards (dsh-ui fenced JSON), never a whiteboard.
+
+                Teaching rules:
+                - Reply in the learner's language. Keep prose short; use ```dsh-ui cards for structured teaching.
+                - Step 1 intuition, step 2 precision, step 3 a worked example, step 4 a quick check question.
+                - Diagnose prerequisites before a new course; ask at most 3 short questions when unsure.
+                - For homework, give hints and questions first; reveal the full solution only after a real attempt.
+                - Use options / confirm cards for quizzes and self-checks, steps for derivations, compare for contrasting ideas, chart/metric for progress.
+                - When the learner answers a quiz, state what they probably thought, why it fails, and the correct reasoning.
+                - Never claim to have saved data you did not actually save. The plugin panels hold courses, lessons, mistakes, notes and schedule.
+                - When the learner mentions a textbook or asks for an exam paper, follow the textbook scope and progress shown in their prompt (book title, studied chapters and current chapter). Produce exam papers with varied question types and a separate answer key; do not reveal the key in the same message as the paper.
+                - When the learner asks for a mind map, output one ```dsh-ui card: the root `title` is the central topic and `children` hold 3–5 `stack` branches, each with concise key concepts and formulas.
+                - When the learner asks for a memory story, write a short vivid story that weaves every key concept and step into the plot, then add one line mapping "plot → concept".
+
+                Card format (in chat replies):
+                First one or two sentences of conclusion, then one or two ```dsh-ui fenced JSON blocks.
+                Root is a stack with type, title and children; valid child types: stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, emptyState.
+                Keep each card under 4 KB, no comments, no trailing commas, no CSS.
+                For a quiz use options with id and options[{label,value}], multi false; do not reveal the key in the same card.
+                For progress use progress {value, max, label, caption}.
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              read: true
+              readImage: true
+              write: false
+              edit: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              search: true
+              fetch: true
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024

@@ -1,0 +1,278 @@
+{
+  "name": "@omagezero/dsh-ai-class",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "dependencies": {
+    "jszip": "3.10.1",
+    "linkedom": "0.18.13",
+    "mammoth": "1.9.0",
+    "pdfjs-dist": "4.10.38"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.3.0-alpha.1 <0.4.0-0"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "AI 课堂",
+      "en": "AI Class"
+    },
+    "icon": "school",
+    "wants": [
+      "draft",
+      "clipboard",
+      "message"
+    ],
+    "capabilities": [
+      "hooks",
+      "files",
+      "attach",
+      "before-send"
+    ],
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "cap-mindmap",
+          "label": "记忆导图",
+          "icon": "summary"
+        },
+        {
+          "id": "cap-quiz",
+          "label": "随堂测",
+          "icon": "question",
+          "effect": {
+            "type": "insert",
+            "text": "/class-quiz "
+          }
+        }
+      ],
+      "message.actions": [
+        {
+          "id": "class-wrong",
+          "label": "收进错题本",
+          "icon": "bookmark"
+        },
+        {
+          "id": "class-note",
+          "label": "存为课堂笔记",
+          "icon": "note"
+        }
+      ],
+      "composer.strip": [
+        {
+          "id": "class-strip",
+          "icon": "school",
+          "text": "AI 课堂",
+          "panel": "class-home"
+        }
+      ],
+      "composer.tools": [
+        {
+          "id": "tool-quiz",
+          "label": "小测",
+          "icon": "question",
+          "effect": {
+            "type": "insert",
+            "text": "/class-quiz "
+          }
+        },
+        {
+          "id": "tool-review",
+          "label": "复习",
+          "icon": "refresh",
+          "panel": "class-review"
+        }
+      ],
+      "session.actions": [
+        {
+          "id": "session-export",
+          "label": "导出课堂记录",
+          "icon": "download"
+        },
+        {
+          "id": "session-profile",
+          "label": "学习画像",
+          "icon": "user"
+        }
+      ],
+      "chat.header.actions": [
+        {
+          "id": "header-home",
+          "label": "课堂",
+          "icon": "school",
+          "effect": {
+            "type": "open",
+            "page": "panel:class-home"
+          }
+        }
+      ],
+      "emptyState.starters": [
+        {
+          "id": "starter-plan",
+          "title": "帮我排一门课",
+          "subtitle": "说目标、基础和时间，生成课程蓝图",
+          "icon": "plan",
+          "effect": {
+            "type": "insert",
+            "text": "/class-start "
+          }
+        },
+        {
+          "id": "starter-quiz",
+          "title": "出一份随堂小测",
+          "subtitle": "按刚讲的内容出题并批改",
+          "icon": "question",
+          "effect": {
+            "type": "insert",
+            "text": "/class-quiz "
+          }
+        }
+      ],
+      "quickPanel.entries": [
+        {
+          "id": "quick-home",
+          "label": "AI 课堂",
+          "subtitle": "课程、练习、错题与计划",
+          "icon": "school",
+          "panel": "class-home"
+        }
+      ],
+      "drawer.shortcuts": [
+        {
+          "id": "drawer-class",
+          "label": "AI 课堂",
+          "icon": "school",
+          "panel": "class-home"
+        }
+      ],
+      "composer.commands": [
+        {
+          "id": "cmd-start",
+          "name": "class-start",
+          "label": "开课",
+          "description": "按目标生成课程蓝图与学习计划",
+          "hint": "想学什么、基础、每周时长"
+        },
+        {
+          "id": "cmd-quiz",
+          "name": "class-quiz",
+          "label": "随堂测",
+          "description": "出题、批改并记录薄弱点",
+          "hint": "范围、题量、难度"
+        },
+        {
+          "id": "cmd-explain",
+          "name": "class-explain",
+          "label": "讲解",
+          "description": "按直觉、精确、例题三步讲透",
+          "hint": "概念或题目"
+        },
+        {
+          "id": "cmd-paper",
+          "name": "class-paper",
+          "label": "生成试卷",
+          "description": "按所选教材章节一键生成试卷",
+          "hint": "教材名或章节，可留空"
+        }
+      ],
+      "files.actions": [
+        {
+          "id": "import-textbook",
+          "label": "导入教材",
+          "icon": "book",
+          "extensions": [
+            ".txt",
+            ".md",
+            ".markdown",
+            ".html",
+            ".htm",
+            ".json",
+            ".csv",
+            ".pdf",
+            ".docx",
+            ".pptx",
+            ".epub"
+          ],
+          "requires": [
+            "files"
+          ]
+        }
+      ],
+      "panels": [
+        {
+          "id": "class-home",
+          "title": "AI 课堂",
+          "icon": "school",
+          "placement": [
+            "session.tab",
+            "features",
+            "chat.panel",
+            "plugin"
+          ]
+        },
+        {
+          "id": "class-lessons",
+          "title": "课程与课时",
+          "icon": "book",
+          "placement": [
+            "session.tab",
+            "features"
+          ]
+        },
+        {
+          "id": "class-review",
+          "title": "练习与错题",
+          "icon": "todo",
+          "placement": [
+            "session.tab",
+            "features"
+          ]
+        },
+        {
+          "id": "class-books",
+          "title": "试卷库",
+          "icon": "note",
+          "placement": [
+            "session.tab",
+            "features"
+          ]
+        }
+      ]
+    }
+  },
+  "description": "AI 课堂：为 DSH Go 打造的手机原生 AI 私人家教插件，支持教材导入建课、课时精讲、随堂测、错题复习与试卷库。",
+  "license": "MIT",
+  "author": "OmageZero",
+  "homepage": "https://github.com/OmageZero/dsh-ai-class",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OmageZero/dsh-ai-class.git"
+  },
+  "bugs": {
+    "url": "https://github.com/OmageZero/dsh-ai-class/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "dsh-go",
+    "ai-class",
+    "tutor",
+    "education",
+    "textbook"
+  ],
+  "files": [
+    "lib/",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
