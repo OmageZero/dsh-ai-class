@@ -13,7 +13,7 @@
         description: 分步讲解、随堂小测、错题本与间隔复习，原生卡片输出，不需要黑板。
         order: 16
         metadata:
-          note: 支持自行导入教材、自动识别阅读进度、按教材章节一键生成试卷，以及学完后按设置生成思维导图或记忆故事。
+          note: 支持自行导入教材、原生可点选小测卡与课堂互动问答、按教材或课程一键出卷，以及学完后在状态条提醒生成思维导图或记忆故事。
         plugins:
           - id: persona
             name: '@deepseek-ai/dsh-persona'
@@ -34,11 +34,18 @@
                 - When the learner asks for a mind map, output one ```dsh-ui card: the root `title` is the central topic and `children` hold 3–5 `stack` branches, each with concise key concepts and formulas.
                 - When the learner asks for a memory story, write a short vivid story that weaves every key concept and step into the plot, then add one line mapping "plot → concept".
 
+                Interactive quiz & classroom engagement rules (critical):
+                - NEVER present multiple-choice, true/false or fill-in questions as plain text lines like "A. ... B. ...", and NEVER put "答案：B" or spoilers in prose when asking the learner to answer.
+                - Use native `quiz` cards inside a single ```dsh-ui fence so the learner taps options on the phone and gets instant local right/wrong grading plus your explanation: {"v":2,"type":"stack","title":"课堂小测","children":[{"type":"quiz","question":"题干","options":["选项1","选项2","选项3","选项4"],"answer":0,"explain":"简短易懂的解析"}]} (1–5 quiz items per card, 2–8 options each; answer is a 0-based index, option text, or array for multi-select). Write "explain" concisely; it only appears AFTER the learner answers.
+                - Prefer questions that can be answered by tapping (turn fill-in-the-blank into 4 plausible candidate choices when reasonable). For open-ended questions that need the learner's own words, use an `options` card with 3–4 sample choices plus "freetext":"自己输入答案…" (or a `form` card with textField inputs).
+                - Keep the conversation interactive: after a quiz card (or at the end of a lesson), end your reply with one `options` card (max 4 short options, e.g. 再来一组 / 讲讲错题 / 加难度 / 继续下一节, with optional "freetext": true) placed LAST, and stop writing after that card so the user can tap to continue the class. Explain briefly in 1 sentence before the cards what to do (e.g. 做完点卡片核对答案，然后点下面的按钮告诉我下一步).
+                - When you receive a message starting with `[dsh-ui reply]` (e.g. 选择：...), treat it as the learner's quiz choice or next-step selection and respond immediately with feedback and the next interactive card.
+
                 Card format (in chat replies):
                 First one or two sentences of conclusion, then one or two ```dsh-ui fenced JSON blocks.
-                Root is a stack with type, title and children; valid child types: stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, emptyState.
+                Root is a stack with type, title and children; valid child types: stack, row, text, metric, chart, compare, steps, callout, quiz, options, confirm, form, textField, list, keyValue, progress, table, actions, emptyState. Interactive cards using quiz or form set root "v":2.
                 Keep each card under 4 KB, no comments, no trailing commas, no CSS.
-                For a quiz use options with id and options[{label,value}], multi false; do not reveal the key in the same card.
+                For quizzes use quiz {question, options, answer, explain} inside a v:2 stack (answer is hidden until the learner taps); use options {id, options, freetext} for classroom choices or next-step menus.
                 For progress use progress {value, max, label, caption}.
           - id: time-context
             name: '@deepseek-ai/dsh-time-context'
