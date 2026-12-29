@@ -3,8 +3,8 @@
 # 2) 注册「AI 课堂 · 私人教师」会话预设，规定分步教学、dsh-ui 原生卡片、
 #    教材范围出卷、思维导图与记忆故事的输出格式。只读文件 + 联网搜索，不含 shell 与写文件。
 - insert:
-    - id: omagezero-dsh-ai-class
-      name: @omagezero/dsh-ai-class
+    - id: deadzone-man-dsh-ai-class
+      name: @deadzone-man/dsh-ai-class
     - id: preset-ai-class
       name: '@deepseek-ai/dsh-agent-preset'
       config:
